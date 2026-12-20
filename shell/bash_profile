@@ -1,22 +1,2 @@
-# ~/.bash_profile - login bash. Interactive setup lives in ~/.bashrc.
-export BASH_SILENCE_DEPRECATION_WARNING=1
-
-# Python: pyenv shims, with the python.org 3.11 build ahead of them.
-export PYENV_ROOT="$HOME/.pyenv"
-[ -d "$PYENV_ROOT/bin" ] && export PATH="$PYENV_ROOT/bin:$PATH"
-command -v pyenv >/dev/null && eval "$(pyenv init -)"
-[ -d /Library/Frameworks/Python.framework/Versions/3.11/bin ] &&
-  export PATH="/Library/Frameworks/Python.framework/Versions/3.11/bin:$PATH"
-
+# ~/.bash_profile - login bash. zsh is the daily shell; bash only gets the basics.
 [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
-[ -r "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
-
-# Ruby
-if [ -r /usr/local/opt/chruby/share/chruby/chruby.sh ]; then
-  . /usr/local/opt/chruby/share/chruby/chruby.sh
-  . /usr/local/opt/chruby/share/chruby/auto.sh
-  chruby ruby-3.3.5
-fi
-
-[ -d "$HOME/miniconda3/bin" ] && export PATH="$HOME/miniconda3/bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"

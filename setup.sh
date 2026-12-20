@@ -31,8 +31,9 @@ link() {
     warn "$2 exists as symlink → $current (replacing)"
     rm "$dest"
   elif [ -e "$dest" ]; then
-    warn "$2 exists (backing up to ${dest}.bak)"
-    mv "$dest" "${dest}.bak"
+    local backup="${dest}.bak-$(date +%Y%m%d%H%M%S)"
+    warn "$2 exists (backing up to $backup)"
+    mv "$dest" "$backup"
   fi
 
   ln -sf "$src" "$dest"
@@ -49,59 +50,32 @@ link shell/profile      .profile
 
 # ── Git ──────────────────────────────────────────────────────────────
 info "Setting up git configs..."
-link git/gitconfig       .gitconfig
-link git/gitignore       .gitignore
+link git/gitconfig        .gitconfig
+link git/gitignore        .gitignore
 link git/gitignore_global .config/git/ignore
+link git/allowed_signers  .config/git/allowed_signers
 
-# ── Editor
+# ── Editors ──────────────────────────────────────────────────────────
 info "Setting up editor configs..."
-link editor/vimrc         .vimrc
-link editor/nvim          .config/nvim
-link editor/starship.toml .config/starship.toml
+link editor/vimrc             .vimrc
+link editor/nvim              .config/nvim
+link editor/starship.toml     .config/starship.toml
+link editor/zed/settings.json .config/zed/settings.json
 
-# ── tmux ─────────────────────────────────────────────────────────────
-info "Setting up tmux config..."
+# ── Terminal ─────────────────────────────────────────────────────────
+info "Setting up terminal configs..."
 link tmux/tmux.conf .tmux.conf
+link ghostty        .config/ghostty
 
-# ── Warp ─────────────────────────────────────────────────────────────
-info "Setting up Warp configs..."
-mkdir -p "$HOME/.warp"
-link warp/keybindings.yaml .warp/keybindings.yaml
-link warp/settings.toml    .warp/settings.toml
-
-# Themes are copied (not symlinked) since Warp may modify them
-if [ -d "$DOTFILES/warp/themes" ]; then
-  cp -R "$DOTFILES/warp/themes" "$HOME/.warp/themes"
-  ok "copied warp/themes"
-fi
-
-# ── Ghostty ──────────────────────────────────────────────────────────
-info "Setting up Ghostty config..."
-if [ -d "$DOTFILES/ghostty" ]; then
-  link ghostty .config/ghostty
-fi
-
-# ── iTerm2 ───────────────────────────────────────────────────────────
-info "Setting up iTerm2 config..."
-if [ -d "$DOTFILES/iterm2" ]; then
-  link iterm2 .config/iterm2
-fi
-
-# ── GitHub CLI ────────────────────────────────────────────────────────
+# ── GitHub CLI ───────────────────────────────────────────────────────
+# Only config.yml is linked; hosts.yml holds account state and stays local.
 info "Setting up GitHub CLI config..."
-if [ -d "$DOTFILES/gh" ]; then
-  link gh .config/gh
-fi
-
-# ── Fish ─────────────────────────────────────────────────────────────
-info "Setting up Fish shell config..."
-if [ -d "$DOTFILES/fish" ]; then
-  link fish .config/fish
-fi
+link gh/config.yml .config/gh/config.yml
 
 # ── Done ─────────────────────────────────────────────────────────────
 echo ""
 echo -e "\033[1;36mSetup complete!\033[0m"
-echo "Don't forget to:"
-echo "  1. Restart your shell (or run: source ~/.zshrc)"
-echo "  2. Install tools referenced in your configs (starship, etc.)"
+echo "Next:"
+echo "  1. Install the tools from the README (starship, zoxide, fzf, ...)"
+echo "  2. Run: gh auth login && gh auth setup-git"
+echo "  3. Open a new terminal"

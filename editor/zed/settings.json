@@ -1,0 +1,44 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run the `open default settings` command
+// from the command palette or from `Zed` application menu.
+{
+  "project_panel": {
+    "dock": "left"
+  },
+  "outline_panel": {
+    "dock": "left"
+  },
+  "collaboration_panel": {
+    "dock": "left"
+  },
+  "agent": {
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": []
+  },
+  "git_panel": {
+    "dock": "left"
+  },
+  "icon_theme": "Colored Zed Icons Theme Light",
+  "disable_ai": true,
+  "ssh_connections": [
+    {
+      "host": "vscode-dsmlp",
+      "args": [],
+      "projects": []
+    }
+  ],
+  "telemetry": {
+    "diagnostics": true,
+    "metrics": false
+  },
+  "theme": "Darker Horizon Bold",
+  "vim_mode": false,
+  "ui_font_size": 16,
+  "buffer_font_size": 16
+}

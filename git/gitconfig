@@ -6,7 +6,7 @@
 [user]
 	name = Vishruth Bharath
 	email = vishruthbharath@gmail.com
-	signingkey = /Users/vishruthbharath/.ssh/id_ed25519.pub
+	signingkey = ~/.ssh/id_ed25519.pub
 [core]
 	autocrlf = input
 [http]
@@ -17,11 +17,8 @@
 	path = git-xet
 	args = transfer
 	concurrent = true
-[credential "https://github.com"]
-	helper = 
-	helper = !/usr/local/bin/gh auth git-credential
-[credential "https://gist.github.com"]
-	helper = 
-	helper = !/usr/local/bin/gh auth git-credential
 [gpg]
 	format = ssh
+[include]
+	# Machine-specific settings (gh credential helper path), not tracked.
+	path = ~/.gitconfig.local

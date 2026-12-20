@@ -1,55 +1,47 @@
 # dotfiles
 
-Personal dotfiles for easier migration.
+Personal dotfiles. `setup.sh` symlinks everything into place, so editing a
+config in `$HOME` edits this repo.
 
 ## Structure
 
 ```
-shell/       → .zshrc, .zshenv, .bashrc, .bash_profile, .profile
-git/         → .gitconfig, .gitignore, global gitignore
-editor/      → .vimrc, nvim config, starship.toml
-tmux/        → .tmux.conf
-warp/        → Warp themes, keybindings, settings
-ghostty/     → Ghostty terminal config
-iterm2/      → iTerm2 config
-gh/          → GitHub CLI config
-fish/        → Fish shell config
+shell/    → .zshrc, .zshenv, .bashrc, .bash_profile, .profile
+git/      → .gitconfig, .gitignore, global gitignore, allowed_signers
+editor/   → .vimrc, nvim (NvChad v2 + lua/custom), starship.toml, zed settings
+tmux/     → .tmux.conf
+ghostty/  → Ghostty config and themes
+gh/       → GitHub CLI config.yml
 ```
 
-## Restore on a new machine
+## Set up a new machine
 
 ```bash
-# Clone and symlink (adjust paths as needed)
 git clone https://github.com/vishruthb/dotfiles.git ~/dotfiles
-
-# Shell
-ln -sf ~/dotfiles/shell/zshrc ~/.zshrc
-ln -sf ~/dotfiles/shell/zshenv ~/.zshenv
-ln -sf ~/dotfiles/shell/bashrc ~/.bashrc
-ln -sf ~/dotfiles/shell/bash_profile ~/.bash_profile
-ln -sf ~/dotfiles/shell/profile ~/.profile
-
-# Git
-ln -sf ~/dotfiles/git/gitconfig ~/.gitconfig
-ln -sf ~/dotfiles/git/gitignore ~/.gitignore
-ln -sf ~/dotfiles/git/gitignore_global ~/.config/git/ignore
-
-# Editor
-ln -sf ~/dotfiles/editor/vimrc ~/.vimrc
-ln -sf ~/dotfiles/editor/nvim ~/.config/nvim
-ln -sf ~/dotfiles/editor/starship.toml ~/.config/starship.toml
-
-# tmux
-ln -sf ~/dotfiles/tmux/tmux.conf ~/.tmux.conf
-
-# Warp
-ln -sf ~/dotfiles/warp/keybindings.yaml ~/.warp/keybindings.yaml
-ln -sf ~/dotfiles/warp/settings.toml ~/.warp/settings.toml
-cp -R ~/dotfiles/warp/themes ~/.warp/themes
-
-# Ghostty
-ln -sf ~/dotfiles/ghostty ~/.config/ghostty
-
-# Or just run the setup script
-bash setup.sh
+cd ~/dotfiles && bash setup.sh
 ```
+
+An existing file is moved to `<name>.bak-<timestamp>` before it is linked.
+
+## Tools the configs expect
+
+```bash
+brew install starship zoxide direnv fzf fd bat eza neovim lazygit tmux gh
+
+# oh-my-zsh and the three custom plugins that .zshrc loads
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
+cd ~/.oh-my-zsh/custom/plugins
+git clone https://github.com/Aloxaf/fzf-tab
+git clone https://github.com/zsh-users/zsh-autosuggestions
+git clone https://github.com/zdharma-continuum/fast-syntax-highlighting
+```
+
+Every tool is optional: `.zshrc` checks for each one before using it. The same
+goes for miniconda (`~/miniconda3`), nvm (`~/.nvm`) and bun (`~/.bun`).
+
+## Machine-specific git settings
+
+`.gitconfig` includes `~/.gitconfig.local`, which is not tracked. Put the gh
+credential helper there (copy the `[credential ...]` sections that
+`gh auth setup-git` writes) along with anything else that only applies to one
+machine.

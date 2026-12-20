@@ -71,6 +71,8 @@ ZSH_COMPDUMP="$ZSH_CACHE_DIR/zcompdump-${HOST%%.*}-${ZSH_VERSION}"
 
 zstyle ':omz:update' mode disabled
 DISABLE_AUTO_TITLE=true
+# Skip the per-startup permission audit of completion directories (~30-80ms).
+ZSH_DISABLE_COMPFIX=true
 DISABLE_UNTRACKED_FILES_DIRTY=true
 HYPHEN_INSENSITIVE=true
 
@@ -86,11 +88,7 @@ fi
 plugins=(git sudo colored-man-pages)
 [[ -d "$ZSH_CUSTOM/plugins/fzf-tab" ]] && plugins+=(fzf-tab)
 [[ -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]] && plugins+=(zsh-autosuggestions)
-if [[ -d "$ZSH_CUSTOM/plugins/fast-syntax-highlighting" ]]; then
-  plugins+=(fast-syntax-highlighting)
-elif [[ -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]]; then
-  plugins+=(zsh-syntax-highlighting)
-fi
+[[ -d "$ZSH_CUSTOM/plugins/fast-syntax-highlighting" ]] && plugins+=(fast-syntax-highlighting)
 
 # Completion behavior. These are read by compinit/OMZ and fzf-tab.
 zstyle ':completion:*' use-cache on
@@ -113,17 +111,21 @@ else
 fi
 
 # ----- Prompt + Tool Hooks -------------------------------------------------
-if (( $+commands[starship] )); then
-  eval "$(starship init zsh)"
-fi
+# `<tool> init` output is cached and regenerated when the tool's real path
+# changes (a brew upgrade moves it), which saves one process launch per tool.
+_cached_init() {
+  local tool="$1" bin="${commands[$1]:A}" cache="$ZSH_CACHE_DIR/init-$1.zsh"
+  shift
+  if [[ ! -s "$cache" || "$(<"$cache.src")" != "$bin" ]] 2>/dev/null; then
+    "$bin" "$@" >| "$cache" 2>/dev/null && print -r -- "$bin" >| "$cache.src"
+  fi
+  source "$cache"
+}
 
-if (( $+commands[zoxide] )); then
-  eval "$(zoxide init zsh)"
-fi
-
-if (( $+commands[direnv] )); then
-  eval "$(direnv hook zsh)"
-fi
+(( $+commands[starship] )) && _cached_init starship init zsh --print-full-init
+(( $+commands[zoxide] )) && _cached_init zoxide init zsh
+(( $+commands[direnv] )) && _cached_init direnv hook zsh
+unfunction _cached_init
 
 if (( $+commands[fzf] )); then
   export FZF_DEFAULT_OPTS='--height=40% --layout=reverse --border --inline-info'
