@@ -47,11 +47,11 @@ link shell/zshenv       .zshenv
 link shell/bashrc       .bashrc
 link shell/bash_profile .bash_profile
 link shell/profile      .profile
+link shell/condarc      .condarc
 
 # ── Git ──────────────────────────────────────────────────────────────
 info "Setting up git configs..."
 link git/gitconfig        .gitconfig
-link git/gitignore        .gitignore
 link git/gitignore_global .config/git/ignore
 link git/allowed_signers  .config/git/allowed_signers
 
@@ -76,6 +76,6 @@ link gh/config.yml .config/gh/config.yml
 echo ""
 echo -e "\033[1;36mSetup complete!\033[0m"
 echo "Next:"
-echo "  1. Install the tools from the README (starship, zoxide, fzf, ...)"
+echo "  1. Install the tools: brew bundle --file=\"$DOTFILES/Brewfile\""
 echo "  2. Run: gh auth login && gh auth setup-git"
 echo "  3. Open a new terminal"

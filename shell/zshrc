@@ -261,23 +261,10 @@ zle -N _smart-tab
 bindkey -M emacs '^I' _smart-tab
 
 # ----- Conda ---------------------------------------------------------------
-# Same result as the `conda init` block with base auto-activated, without its
-# two Python launches (~1.7s). conda.sh defines the `conda` function in pure
-# shell, and the exports below are what `conda activate base` produces.
-if [[ -r "$HOME/miniconda3/etc/profile.d/conda.sh" ]]; then
-  source "$HOME/miniconda3/etc/profile.d/conda.sh"
-  if [[ "${CONDA_SHLVL:-0}" == 0 ]]; then
-    path=("$HOME/miniconda3/bin" "$HOME/miniconda3/condabin" "$path[@]")
-    export CONDA_PREFIX="$HOME/miniconda3"
-    export CONDA_SHLVL=1
-    export CONDA_DEFAULT_ENV=base
-    export CONDA_PROMPT_MODIFIER='(base) '
-    PS1="(base) $PS1"
-  else
-    # Nested shell with another env already active: let conda sort it out.
-    conda activate base
-  fi
-fi
+# base is not auto-activated (auto_activate: false in ~/.condarc). conda.sh
+# defines the `conda` function in pure shell, so `conda activate <env>` works
+# without the Python launch that `conda init` adds to every startup.
+[[ -r "$HOME/miniconda3/etc/profile.d/conda.sh" ]] && source "$HOME/miniconda3/etc/profile.d/conda.sh"
 
 # ----- Bun -----------------------------------------------------------------
 export BUN_INSTALL="$HOME/.bun"
@@ -311,15 +298,29 @@ if [[ -s "$NVM_DIR/nvm.sh" ]]; then
 fi
 
 # ----- Ruby (chruby) -------------------------------------------------------
+# The default ruby is set with the same exports `chruby ruby-3.3.5` makes,
+# which avoids launching ruby on every startup. `chruby <other>` still works.
 for chruby_dir in /usr/local/opt/chruby/share/chruby /opt/homebrew/opt/chruby/share/chruby; do
   if [[ -r "$chruby_dir/chruby.sh" ]]; then
     source "$chruby_dir/chruby.sh"
     source "$chruby_dir/auto.sh"
-    chruby ruby-3.3.5 2>/dev/null
     break
   fi
 done
 unset chruby_dir
+
+() {
+  local ver=3.3.5
+  local root="$HOME/.rubies/ruby-$ver"
+  [[ -x "$root/bin/ruby" ]] || return
+  export RUBY_ROOT="$root"
+  export RUBY_ENGINE=ruby
+  export RUBY_VERSION="$ver"
+  export GEM_ROOT="$root/lib/ruby/gems/${ver%.*}.0"
+  export GEM_HOME="$HOME/.gem/ruby/$ver"
+  export GEM_PATH="$GEM_HOME:$GEM_ROOT"
+  path=("$GEM_HOME/bin" "$GEM_ROOT/bin" "$root/bin" "$path[@]")
+}
 
 # ----- Local bin -----------------------------------------------------------
 # Last, so it wins over conda, bun and node.

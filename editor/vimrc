@@ -6,9 +6,6 @@ syntax on
 set background=dark
 colorscheme blue
 
-" Enable syntax highlighting
-syntax on
-
 " Set tabs to 4 spaces
 set tabstop=4
 set shiftwidth=4
@@ -29,7 +26,7 @@ set autoindent
 set smartindent
 
 " Clipboard
-set clipboard=unnamedplus
+set clipboard=unnamed
 
 " Enable line wrapping
 set wrap
