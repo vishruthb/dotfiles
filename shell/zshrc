@@ -310,6 +310,17 @@ if [[ -s "$NVM_DIR/nvm.sh" ]]; then
   }
 fi
 
+# ----- Ruby (chruby) -------------------------------------------------------
+for chruby_dir in /usr/local/opt/chruby/share/chruby /opt/homebrew/opt/chruby/share/chruby; do
+  if [[ -r "$chruby_dir/chruby.sh" ]]; then
+    source "$chruby_dir/chruby.sh"
+    source "$chruby_dir/auto.sh"
+    chruby ruby-3.3.5 2>/dev/null
+    break
+  fi
+done
+unset chruby_dir
+
 # ----- Local bin -----------------------------------------------------------
 # Last, so it wins over conda, bun and node.
 path=("$HOME/.local/bin" "$path[@]")
