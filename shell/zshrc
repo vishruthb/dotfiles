@@ -147,6 +147,7 @@ fi
 # ----- Editor, Pager, Color ------------------------------------------------
 if (( $+commands[nvim] )); then
   export EDITOR="${EDITOR:-nvim}"
+  alias nv="nvim"
 else
   export EDITOR="${EDITOR:-vim}"
 fi
@@ -242,3 +243,71 @@ bindkey '^[b' backward-word
 bindkey '^[f' forward-word
 bindkey '^[[1;3D' backward-word
 bindkey '^[[1;3C' forward-word
+
+# Tab accepts the visible autosuggestion first. Press Tab again for normal
+# command/path completion (and its completion menu when matches are ambiguous).
+_smart-tab() {
+  if [[ -n "$POSTDISPLAY" ]]; then
+    zle autosuggest-accept
+  elif (( $+widgets[fzf-completion] )); then
+    zle fzf-completion
+  else
+    zle expand-or-complete
+  fi
+}
+zle -N _smart-tab
+bindkey -M emacs '^I' _smart-tab
+
+# ----- Conda ---------------------------------------------------------------
+# Same result as the `conda init` block with base auto-activated, without its
+# two Python launches (~1.7s). conda.sh defines the `conda` function in pure
+# shell, and the exports below are what `conda activate base` produces.
+if [[ -r "$HOME/miniconda3/etc/profile.d/conda.sh" ]]; then
+  source "$HOME/miniconda3/etc/profile.d/conda.sh"
+  if [[ "${CONDA_SHLVL:-0}" == 0 ]]; then
+    path=("$HOME/miniconda3/bin" "$HOME/miniconda3/condabin" "$path[@]")
+    export CONDA_PREFIX="$HOME/miniconda3"
+    export CONDA_SHLVL=1
+    export CONDA_DEFAULT_ENV=base
+    export CONDA_PROMPT_MODIFIER='(base) '
+    PS1="(base) $PS1"
+  else
+    # Nested shell with another env already active: let conda sort it out.
+    conda activate base
+  fi
+fi
+
+# ----- Bun -----------------------------------------------------------------
+export BUN_INSTALL="$HOME/.bun"
+[[ -s "$BUN_INSTALL/_bun" ]] && source "$BUN_INSTALL/_bun"
+[[ -d "$BUN_INSTALL/bin" ]] && path=("$BUN_INSTALL/bin" "$path[@]")
+
+# ----- Node (nvm) ----------------------------------------------------------
+# The default version goes on PATH directly. nvm.sh (~1.3s to source and run
+# `nvm use`) loads the first time `nvm` is called.
+export NVM_DIR="$HOME/.nvm"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  () {
+    local ver
+    local -a dirs
+    [[ -r "$NVM_DIR/alias/default" ]] && ver="$(<"$NVM_DIR/alias/default")"
+    [[ -n "$ver" ]] && dirs=("$NVM_DIR"/versions/node/v${ver#v}(|.*)(N/nOn))
+    if (( $#dirs )); then
+      path=("$dirs[1]/bin" "$path[@]")
+      export NVM_BIN="$dirs[1]/bin"
+      export NVM_INC="$dirs[1]/include/node"
+      nvm() {
+        unfunction nvm
+        source "$NVM_DIR/nvm.sh" --no-use
+        nvm "$@"
+      }
+    else
+      # Default alias is not a plain version number (e.g. lts/*): load eagerly.
+      source "$NVM_DIR/nvm.sh"
+    fi
+  }
+fi
+
+# ----- Local bin -----------------------------------------------------------
+# Last, so it wins over conda, bun and node.
+path=("$HOME/.local/bin" "$path[@]")

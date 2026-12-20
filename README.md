@@ -8,6 +8,7 @@ Personal dotfiles for easier migration.
 shell/       → .zshrc, .zshenv, .bashrc, .bash_profile, .profile
 git/         → .gitconfig, .gitignore, global gitignore
 editor/      → .vimrc, nvim config, starship.toml
+tmux/        → .tmux.conf
 warp/        → Warp themes, keybindings, settings
 ghostty/     → Ghostty terminal config
 iterm2/      → iTerm2 config
@@ -37,6 +38,9 @@ ln -sf ~/dotfiles/git/gitignore_global ~/.config/git/ignore
 ln -sf ~/dotfiles/editor/vimrc ~/.vimrc
 ln -sf ~/dotfiles/editor/nvim ~/.config/nvim
 ln -sf ~/dotfiles/editor/starship.toml ~/.config/starship.toml
+
+# tmux
+ln -sf ~/dotfiles/tmux/tmux.conf ~/.tmux.conf
 
 # Warp
 ln -sf ~/dotfiles/warp/keybindings.yaml ~/.warp/keybindings.yaml

@@ -59,6 +59,10 @@ link editor/vimrc         .vimrc
 link editor/nvim          .config/nvim
 link editor/starship.toml .config/starship.toml
 
+# ── tmux ─────────────────────────────────────────────────────────────
+info "Setting up tmux config..."
+link tmux/tmux.conf .tmux.conf
+
 # ── Warp ─────────────────────────────────────────────────────────────
 info "Setting up Warp configs..."
 mkdir -p "$HOME/.warp"

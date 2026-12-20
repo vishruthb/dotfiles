@@ -137,25 +137,16 @@ source "$OSH"/oh-my-bash.sh
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-. "$HOME/.cargo/env"
+[ -r "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
-
-OSH_THEME="ht"
-
-. "$HOME/.local/bin/env"
-
-export PATH="$HOME/.local/bin:$PATH"
-  alias s='seek'
+alias s='seek'
 
 # pnpm
-export PNPM_HOME="/Users/vishruthbharath/Library/pnpm"
+export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 # pnpm end
 
-   if [ -n "$TMUX" ]; then
-     # disable Warp integration in tmux
-     unset WARP_HONOR_PS1
-   fi
+export PATH="$HOME/.local/bin:$PATH"
